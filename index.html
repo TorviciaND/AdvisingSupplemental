@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACMS Supplemental Major Advisor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --nd-navy: #0C2340;
+    --nd-gold: #C99700;
+    --nd-gold-light: #f0c93a;
+    --nd-gold-pale: #fdf6d8;
+    --white: #ffffff;
+    --gray-50: #f8f9fa;
+    --gray-100: #f0f1f3;
+    --gray-200: #e2e4e8;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+
+    --tag-college: #1a4f7a;
+    --tag-college-bg: #e8f2fb;
+    --tag-major: #7a3a00;
+    --tag-major-bg: #fff0e0;
+    --tag-nonoverlap: #1a5c2e;
+    --tag-nonoverlap-bg: #e6f4eb;
+
+    --card-w: 210px;
+    --card-h: 72px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header { background: var(--nd-navy); }
+
+  .header-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--nd-gold) 0%, var(--nd-gold-light) 50%, var(--nd-gold) 100%);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 26px 40px 22px;
+  }
+
+  .header-inner h1 {
+    font-family: 'EB Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .header-inner p {
+    font-size: 13px;
+    color: var(--nd-gold-light);
+    margin-top: 3px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* SELECTOR BAR */
+  .selector-bar {
+    background: var(--white);
+    border-bottom: 1.5px solid var(--gray-200);
+    padding: 18px 40px;
+  }
+
+  .selector-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .selector-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .search-wrap {
+    position: relative;
+    width: 360px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+    pointer-events: none;
+  }
+
+  #major-search {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #major-search:focus {
+    border-color: var(--nd-navy);
+    background: var(--white);
+  }
+
+  .dropdown-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 360px;
+  }
+
+  .dropdown-list {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+    z-index: 100;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .dropdown-list.open { display: block; }
+
+  .dropdown-item {
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--gray-800);
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.1s;
+  }
+
+  .dropdown-item:last-child { border-bottom: none; }
+  .dropdown-item:hover, .dropdown-item.focused { background: var(--nd-gold-pale); color: var(--nd-navy); }
+  .dropdown-item .item-code { font-size: 11px; color: var(--gray-400); margin-left: 6px; }
+
+  .selected-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--nd-navy);
+    color: var(--white);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .selected-badge.visible { display: flex; }
+
+  .clear-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+    transition: color 0.1s;
+  }
+
+  .clear-btn:hover { color: var(--white); }
+
+  /* MAIN */
+  .app-body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px;
+  }
+
+  /* EMPTY STATE */
+  .panel-empty {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    text-align: center;
+    color: var(--gray-400);
+  }
+
+  .panel-empty .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  .panel-empty h2 { font-family: 'EB Garamond', serif; font-size: 22px; color: var(--gray-600); margin-bottom: 8px; }
+  .panel-empty p { font-size: 14px; line-height: 1.6; max-width: 300px; }
+
+  /* CONTENT PANEL */
+  .content-panel {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1.5px solid var(--gray-200);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    background: var(--nd-navy);
+    padding: 22px 28px 18px;
+  }
+
+  .panel-header h2 {
+    font-family: 'EB Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .panel-header .subtitle {
+    font-size: 12px;
+    color: var(--nd-gold-light);
+    margin-top: 4px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .section:last-of-type { border-bottom: none; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title.college { color: var(--tag-college); }
+  .section-title.major  { color: var(--tag-major); }
+  .section-title.nonoverlap { color: var(--tag-nonoverlap); }
+  .section-title.notes-head { color: #7a5500; }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  /* COURSE GRID — fixed-size cards */
+  .courses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .course-card {
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Slash cards: show two rows */
+  .course-card.has-slash {
+    height: auto;
+    min-height: var(--card-h);
+  }
+
+  .course-card.college {
+    background: var(--tag-college-bg);
+    border-color: rgba(26, 79, 122, 0.2);
+    color: var(--tag-college);
+  }
+
+  .course-card.major {
+    background: var(--tag-major-bg);
+    border-color: rgba(122, 58, 0, 0.2);
+    color: var(--tag-major);
+  }
+
+  .course-card.nonoverlap {
+    background: var(--tag-nonoverlap-bg);
+    border-color: rgba(26, 92, 46, 0.2);
+    color: var(--tag-nonoverlap);
+  }
+
+  .card-primary {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .card-acms {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .card-code {
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 3px;
+    opacity: 0.75;
+  }
+
+  /* divider between primary-req and acms-req in slash cards */
+  .slash-divider {
+    margin: 6px 0;
+    border: none;
+    border-top: 1px dashed currentColor;
+    opacity: 0.25;
+  }
+
+  .slash-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 2px;
+  }
+
+  /* NOTE CALLOUT */
+  .note-box {
+    padding: 11px 15px;
+    background: #fff8e6;
+    border: 1px solid rgba(201, 151, 0, 0.3);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #6b4e00;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  .note-box:first-child { margin-top: 0; }
+
+  /* STAT-ONLY BANNER */
+  .stat-only-banner {
+    background: #f0f4ff;
+    border: 1.5px solid #b8c8f0;
+    border-radius: 8px;
+    padding: 11px 15px;
+    font-size: 13px;
+    color: #2a3f7a;
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    background: var(--nd-navy);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .summary-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .summary-num {
+    font-family: 'EB Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--nd-gold-light);
+    line-height: 1;
+  }
+
+  .summary-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  @media (max-width: 640px) {
+    .header-inner, .selector-bar, .app-body { padding-left: 16px; padding-right: 16px; }
+    .search-wrap, .dropdown-wrap { width: 100%; max-width: 100%; }
+    .selector-inner { flex-wrap: wrap; }
+    :root { --card-w: 160px; --card-h: 68px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="header-inner">
+    <h1>ACMS Supplemental Major Advisor</h1>
+    <p>Applied &amp; Computational Mathematics &amp; Statistics · University of Notre Dame</p>
+  </div>
+</header>
+
+<!-- SELECTOR BAR -->
+<div class="selector-bar">
+  <div class="selector-inner">
+    <span class="selector-label">Primary Major</span>
+
+    <div class="dropdown-wrap">
+      <div class="search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="major-search" placeholder="Search or type a major…" autocomplete="off" />
+      </div>
+      <div class="dropdown-list" id="dropdown-list"></div>
+    </div>
+
+    <div class="selected-badge" id="selected-badge">
+      <span id="selected-name"></span>
+      <button class="clear-btn" id="clear-btn" title="Clear selection">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="app-body">
+  <div id="content-root">
+    <div class="panel-empty">
+      <div class="icon">🎓</div>
+      <h2>Select a primary major</h2>
+      <p>Search above to see which ACMS courses overlap with a student's primary major and what additional courses they'll need.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+// Each course object:
+//   { acms: "Course Name", code: "ACMS XXXXX" }                              — ACMS-only card
+//   { primary: "Major Req Name", acms: "ACMS Name", code: "ACMS XXXXX" }    — slash pair
+//   { name: "Non-ACMS name" }                                                — college req, no ACMS number
+//
+// statOnly: true  →  major only works with the Statistics supplementary (not ACMS)
+
+const majors = {
+  "Accounting": {
+    abbr: "ACCT",
+    college: "Mendoza College of Business",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Scientific Computing", code: "ACMS 20220" }
+    ],
+    majorReqs: [],
+    nonOverlap: [
+      { acms: "Calculus II", code: "ACMS 10550" },
+      { acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Aerospace & Mechanical Engineering": {
+    abbr: "AME",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Differential Equations", acms: "Linear Algebra", code: null },
+      { primary: "Differential Equations, Vibrations and Controls II", acms: "Applied Math Methods II", code: null },
+      { primary: "Professional Development", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Biology": {
+    abbr: "BIOS",
+    college: "College of Science",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Non-Bio Science Elective (NBSE)", acms: "Scientific Computing", code: "ACMS 20220" }
+    ],
+    nonOverlap: [
+      { acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Business Analytics": {
+    abbr: "BAN",
+    college: "Mendoza College of Business",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Statistical Methods", code: "ACMS 30600" }
+    ],
+    majorReqs: [],
+    nonOverlap: [
+      { acms: "Calculus II", code: "ACMS 10550" },
+      { acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Chemical Engineering": {
+    abbr: "CHEG",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Differential Equations", acms: "Applied Math Methods II", code: null },
+      { primary: "Advanced Technical Elective", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: [
+      "Scientific Computing (ACMS 20220) may be waived and replaced if the student completed CBE 20258 with Python experience."
+    ]
+  },
+
+  "Chemistry": {
+    abbr: "CHEM",
+    college: "College of Science",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Mathematical Methods for Chemical Science", acms: "Applied Math Methods I", code: null },
+      { primary: "Science Elective", acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { primary: "Science Elective", acms: "Scientific Computing", code: "ACMS 20220" }
+    ],
+    nonOverlap: [
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Civil Engineering": {
+    abbr: "CE",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Differential Equations", acms: "Applied Math Methods II", code: null },
+      { primary: "Probability & Statistical Methods", acms: "Statistical Methods", code: "ACMS 30600" }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Computer Engineering": {
+    abbr: "CPEG",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { acms: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Fundamentals of Computing", acms: "Scientific Computing", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Probability and Statistics / Random Phenomena", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Computer Science": {
+    abbr: "CS",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Fundamentals of Computing", acms: "Scientific Computing", code: null },
+      { primary: "Probability & Statistics for ML", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Economics": {
+    abbr: "ECON",
+    college: "College of Arts & Letters",
+    collegeReqs: [],
+    majorReqs: [
+      { primary: "Statistics for Economists", acms: "Statistical Methods", code: "ACMS 30600" }
+    ],
+    nonOverlap: [
+      { acms: "Calculus I", code: null },
+      { acms: "Calculus II", code: "ACMS 10550" },
+      { acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: [
+      "Statistics for Economists does not double count per College of Arts & Letters rules. The student must contact the ECON Director of Undergraduate Studies to arrange an appropriate waive and replace course."
+    ]
+  },
+
+  "Electrical Engineering": {
+    abbr: "EE",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Intro to Computing for EEs", acms: "Scientific Computing", code: null },
+      { primary: "Random Phenomenon", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Finance": {
+    abbr: "FIN",
+    college: "Mendoza College of Business",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Scientific Computing", code: "ACMS 20220" }
+    ],
+    majorReqs: [],
+    nonOverlap: [
+      { acms: "Calculus II", code: "ACMS 10550" },
+      { acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Mathematics": {
+    abbr: "MATH",
+    college: "College of Science",
+    statOnly: true,
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Linear Algebra", acms: "Linear Algebra", code: null },
+      { primary: "Differential Equations or Probability", acms: "Applied Math Methods II", code: null },
+      { primary: "Elective", acms: "Numerical Analysis", code: "ACMS 40390" }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+	  { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Mechanical Engineering": {
+    abbr: "ME",
+    college: "College of Engineering",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Intro to Linear Algebra & Diff Eq", acms: "Linear Algebra", code: null },
+      { primary: "Differential Equations, Vibrations & Controls II", acms: "Applied Math Methods II", code: null },
+      { primary: "General Technical Elective", acms: "Introduction to Probability", code: "ACMS 30530" }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Neuroscience & Behavior": {
+    abbr: "NSBH",
+    college: "College of Science",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { acms: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Statistics", acms: "Statistical Methods", code: "ACMS 30600" },
+      { primary: "Foundational Science Elective", acms: "Applied Math Methods I", code: "ACMS 20550" },
+      { primary: "NSBH Elective", acms: "Modeling", code: "ACMS 40740" }
+    ],
+    nonOverlap: [
+      { acms: "Applied Math Methods II", code: "ACMS 20750" },
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Linear Algebra", code: "ACMS 20620" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "ACMS Elective", code: null }
+    ],
+    notes: []
+  },
+
+  "Physics": {
+    abbr: "PHYS",
+    college: "College of Science",
+    collegeReqs: [
+      { name: "Calculus I" },
+      { name: "Calculus II" }
+    ],
+    majorReqs: [
+      { primary: "Calculus III", acms: "Applied Math Methods I", code: null },
+      { primary: "Mathematical Methods in Physics I", acms: "Applied Math Methods II", code: null },
+      { primary: "Mathematical Methods in Physics II", acms: "Linear Algebra", code: null }
+    ],
+    nonOverlap: [
+      { acms: "Scientific Computing", code: "ACMS 20220" },
+      { acms: "Introduction to Probability", code: "ACMS 30530" },
+      { acms: "Statistical Methods", code: "ACMS 30600" },
+      { acms: "Numerical Analysis", code: "ACMS 40390" },
+      { acms: "Modeling", code: null },
+      { acms: "ACMS Elective", code: null },
+    ],
+    notes: []
+  }
+};
+
+// ─── DROPDOWN ────────────────────────────────────────────────────────────────
+const searchInput   = document.getElementById('major-search');
+const dropdownList  = document.getElementById('dropdown-list');
+const selectedBadge = document.getElementById('selected-badge');
+const selectedName  = document.getElementById('selected-name');
+const clearBtn      = document.getElementById('clear-btn');
+
+let currentMajor = null;
+let focusedIdx = -1;
+
+function getDisplayName(key) {
+  const m = majors[key];
+  return m.abbr ? `${key} (${m.abbr})` : key;
+}
+
+function filteredKeys(q) {
+  const lower = q.toLowerCase();
+  return Object.keys(majors).filter(k => {
+    const m = majors[k];
+    return k.toLowerCase().includes(lower) || (m.abbr && m.abbr.toLowerCase().includes(lower));
+  });
+}
+
+function buildDropdown(q) {
+  const keys = q ? filteredKeys(q) : Object.keys(majors);
+  focusedIdx = -1;
+  dropdownList.innerHTML = '';
+  if (keys.length === 0) {
+    dropdownList.innerHTML = '<div class="dropdown-item" style="color:var(--gray-400);cursor:default;">No matches found</div>';
+  } else {
+    keys.forEach((k, i) => {
+      const m = majors[k];
+      const div = document.createElement('div');
+      div.className = 'dropdown-item';
+      div.innerHTML = k + (m.abbr ? `<span class="item-code">${m.abbr}</span>` : '');
+      div.addEventListener('mousedown', () => selectMajor(k));
+      dropdownList.appendChild(div);
+    });
+  }
+  dropdownList.classList.add('open');
+}
+
+function selectMajor(key) {
+  currentMajor = key;
+  searchInput.value = '';
+  searchInput.placeholder = getDisplayName(key);
+  selectedName.textContent = getDisplayName(key);
+  selectedBadge.classList.add('visible');
+  dropdownList.classList.remove('open');
+  renderMajor(key);
+}
+
+function clearSelection() {
+  currentMajor = null;
+  searchInput.value = '';
+  searchInput.placeholder = 'Search or type a major…';
+  selectedBadge.classList.remove('visible');
+  dropdownList.classList.remove('open');
+  document.getElementById('content-root').innerHTML = `
+    <div class="panel-empty">
+      <div class="icon">🎓</div>
+      <h2>Select a primary major</h2>
+      <p>Search above to see which ACMS courses overlap with a student's primary major and what additional courses they'll need.</p>
+    </div>`;
+}
+
+searchInput.addEventListener('focus', () => buildDropdown(searchInput.value));
+searchInput.addEventListener('input', () => buildDropdown(searchInput.value));
+
+searchInput.addEventListener('keydown', e => {
+  const items = dropdownList.querySelectorAll('.dropdown-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    focusedIdx = Math.min(focusedIdx + 1, items.length - 1);
+    items.forEach((el, i) => el.classList.toggle('focused', i === focusedIdx));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    focusedIdx = Math.max(focusedIdx - 1, 0);
+    items.forEach((el, i) => el.classList.toggle('focused', i === focusedIdx));
+  } else if (e.key === 'Enter' && focusedIdx >= 0) {
+    const keys = searchInput.value ? filteredKeys(searchInput.value) : Object.keys(majors);
+    if (keys[focusedIdx]) selectMajor(keys[focusedIdx]);
+  } else if (e.key === 'Escape') {
+    dropdownList.classList.remove('open');
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown-wrap') && !e.target.closest('.search-wrap')) {
+    dropdownList.classList.remove('open');
+  }
+});
+
+clearBtn.addEventListener('click', clearSelection);
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function makeCard(c, type) {
+  // Slash card: has both primary and acms fields
+  if (c.primary) {
+    return `<div class="course-card has-slash ${type}">
+      <div class="slash-label">Primary Major</div>
+      <div class="card-primary">${c.primary}</div>
+      <hr class="slash-divider">
+      <div class="slash-label">ACMS</div>
+      <div class="card-acms">${c.acms}${c.code ? `<div class="card-code">${c.code}</div>` : ''}</div>
+    </div>`;
+  }
+  // ACMS-only card
+  if (c.acms) {
+    return `<div class="course-card ${type}">
+      <div class="card-acms">${c.acms}${c.code ? `<div class="card-code">${c.code}</div>` : ''}</div>
+    </div>`;
+  }
+  // Non-ACMS college req (no code)
+  return `<div class="course-card ${type}">
+    <div class="card-acms">${c.name}</div>
+  </div>`;
+}
+
+function makeSection(courses, type, title, titleClass) {
+  if (!courses || courses.length === 0) return '';
+  return `<div class="section">
+    <div class="section-title ${titleClass}">${title}</div>
+    <div class="courses">${courses.map(c => makeCard(c, type)).join('')}</div>
+  </div>`;
+}
+
+function renderMajor(key) {
+  const d = majors[key];
+  const root = document.getElementById('content-root');
+  const additionalCount = d.nonOverlap.length;
+
+  let html = `<div class="content-panel">
+    <div class="panel-header">
+      <h2>${key}${d.abbr ? ` <span style="font-size:16px;opacity:0.65">(${d.abbr})</span>` : ''}</h2>
+      <div class="subtitle">${d.college}</div>
+    </div>`;
+
+  // Stat-only banner
+  if (d.statOnly) {
+    html += `<div class="section">
+      <div class="stat-only-banner">
+        ℹ️ <strong>Statistics Supplementary Major only.</strong> This primary major is compatible with the Statistics supplementary major but not the ACMS supplementary major.
+      </div>
+    </div>`;
+  }
+
+  html += makeSection(d.collegeReqs, 'college', 'Covered — College Requirements (ACMS courses are preferred, but courses from other departments will be considered)', 'college');
+  html += makeSection(d.majorReqs,   'major',   'Covered — Major Requirements (Unless an ACMS course is provided, your course selection should be dictated by your home department)', 'major');
+  html += makeSection(d.nonOverlap,  'nonoverlap', 'Additional ACMS Courses Required', 'nonoverlap');
+
+  if (d.notes.length > 0) {
+    html += `<div class="section">
+      <div class="section-title notes-head">Advisor Notes</div>
+      ${d.notes.map(n => `<div class="note-box">⚠ ${n}</div>`).join('')}
+    </div>`;
+  }
+
+  html += `<div class="summary-bar">
+    <span class="summary-num">${additionalCount}</span>
+    <span class="summary-text">additional ACMS course${additionalCount !== 1 ? 's' : ''} required beyond the primary major</span>
+  </div>
+  </div>`;
+
+  root.innerHTML = html;
+}
+</script>
+</body>
+</html>
